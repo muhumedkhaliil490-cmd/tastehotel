@@ -1,0 +1,1044 @@
+Build this exact **Taste Haven** website in React + TypeScript + Tailwind CSS v4 without changing any text, colors, layout, sound gating, or features.
+IMPORTANT: I am sending the complete codebase in 5 parts so nothing is truncated. Save these Part 1 files first and WAIT for Parts 2, 3, 4, and 5 before finalizing. (If I attach the Taste Haven Logo image or Manager Khaliil image in this chat, also place them in `public/` and keep `TasteHavenLogo.tsx` / `ManagerAndReviews.tsx` pointing to them.)
+
+### `metadata.json`
+```json
+{
+  "name": "Taste Haven",
+  "description": "Taste Haven — Where Every Bite Feels Special. Order burgers, pizza, daily specials, track orders live, earn 10-meal rewards, and connect with Founder & GM Khaliil Muhumed Abdulahi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+```
+
+### `index.html`
+```html
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#123DA6" />
+    <title>Taste Haven | Where Every Bite Feels Special.</title>
+    <meta
+      name="description"
+      content="Taste Haven — Where Every Bite Feels Special. Order burgers, pizza, daily specials, track orders live, earn rewards, and connect directly with Founder & GM Khaliil Muhumed Abdulahi."
+    />
+    <meta property="og:title" content="Taste Haven | Where Every Bite Feels Special." />
+    <meta
+      property="og:description"
+      content="Taste Haven — Where Every Bite Feels Special. Order burgers, pizza, daily specials, track orders live, earn rewards, and connect directly with Founder & GM Khaliil Muhumed Abdulahi."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-havenOrange selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+### `src/main.tsx`
+```tsx
+import {createRoot} from 'react-dom/client';
+import App from './App.tsx';
+import './index.css';
+
+createRoot(document.getElementById('root')!).render(<App />);
+```
+
+### `src/index.css`
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-royal: #123DA6;
+  --color-royalDark: #0C2A75;
+  --color-royalLight: #1E52D4;
+  --color-havenOrange: #F97316;
+  --color-havenOrangeDark: #EA580C;
+  --color-havenOrangeLight: #FB923C;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-signature: 'Caveat', cursive;
+}
+
+/* Safe-area variables for iPhone Notch, Dynamic Island, and Home Indicator */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-top-pad {
+  padding-top: max(1rem, var(--safe-top));
+}
+
+.safe-bottom-pad {
+  padding-bottom: max(1.25rem, var(--safe-bottom));
+}
+
+.safe-header {
+  padding-top: calc(0.65rem + var(--safe-top));
+  padding-left: calc(1rem + var(--safe-left));
+  padding-right: calc(1rem + var(--safe-right));
+}
+
+.safe-floating-wa {
+  bottom: calc(1.25rem + var(--safe-bottom));
+  right: calc(1.25rem + var(--safe-right));
+}
+
+/* Hide scrollbar on horizontal mobile nav */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Playful Welcome Screen Animations */
+@keyframes teaseWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-6deg) scale(1.05) translateX(-4px); }
+  40% { transform: rotate(6deg) scale(1.08) translateX(4px); }
+  60% { transform: rotate(-4deg) scale(1.04) translateX(-2px); }
+  80% { transform: rotate(4deg) scale(1.06) translateX(2px); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.85) translateY(12px); }
+  70% { transform: scale(1.03) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(360px) rotate(720deg); opacity: 0; }
+}
+
+.animate-tease {
+  animation: teaseWiggle 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-float {
+  animation: floatSlow 3.5s ease-in-out infinite;
+}
+
+.animate-pop {
+  animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  animation: confettiFall 2.4s ease-in forwards;
+  pointer-events: none;
+}
+
+/* Food Card Hover & Tap Animation */
+.food-card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.food-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 35px -12px rgba(18, 61, 166, 0.18);
+}
+
+.food-card .food-img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.food-card:hover .food-img,
+.food-card:active .food-img {
+  transform: scale(1.09);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+```
+
+### `src/types.ts`
+```ts
+export type LanguageCode = 'en' | 'so' | 'am' | 'ar';
+
+export type MenuCategory = 'All' | 'Burgers' | 'Pizza' | 'Sides & Drinks' | 'Desserts';
+
+export interface MenuItem {
+  id: string;
+  name: string;
+  category: Exclude<MenuCategory, 'All'>;
+  customizableType: 'burger' | 'pizza' | null;
+  price: number;
+  image: string;
+  ingredients: string;
+}
+
+export interface CartItem {
+  id: string;
+  name: string;
+  basePrice: number;
+  unitPrice: number;
+  qty: number;
+  customization: string;
+}
+
+export interface GiftDetails {
+  recipientName: string;
+  recipientPhone: string;
+  senderName: string;
+  address: string;
+  message: string;
+}
+
+export interface OrderRecord {
+  id: string;
+  customer: string;
+  items: string;
+  total: number;
+  stageIndex: number;
+  isGift: boolean;
+  giftDetails: GiftDetails | null;
+}
+
+export interface ReviewItem {
+  id: string;
+  author: string;
+  mealName: string;
+  rating: number;
+  comment: string;
+  photo: string | null;
+  hidden: boolean;
+}
+
+export interface LoyaltyRedemption {
+  id: string;
+  date: string;
+  reward: string;
+  pointsUsed: number;
+}
+
+export interface LoyaltyState {
+  enabled: boolean;
+  qualifyingOrdersCount: number;
+  points: number;
+  eligibleFreeMealIds: string[];
+  redemptions: LoyaltyRedemption[];
+}
+
+export interface SpecialOffer {
+  active: boolean;
+  badge: string;
+  title: string;
+  originalPrice: number;
+  discountedPrice: number;
+  endsAt: number;
+}
+
+export interface UserProfile {
+  name: string;
+  phone: string;
+  loggedIn: boolean;
+}
+
+export interface ToastItem {
+  id: string;
+  message: string;
+  type: 'info' | 'success' | 'warn';
+}
+
+export type AdminTab =
+  | 'orders'
+  | 'loyalty'
+  | 'specials'
+  | 'gifts'
+  | 'reviews'
+  | 'recs'
+  | 'supabase'
+  | 'export';
+```
+
+### `src/utils/soundEngine.ts`
+```ts
+// Web Audio API tactile sound engine with clean gain gating & cooldowns
+
+class TasteHavenSoundEngine {
+  private ctx: AudioContext | null = null;
+  private enabled: boolean = true;
+  private lastGlobalClickAt = 0;
+  private lastSemanticSoundAt = 0;
+
+  constructor() {
+    try {
+      const saved = localStorage.getItem('tasteHavenSoundEnabled');
+      if (saved === 'false') this.enabled = false;
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  public isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  public setEnabled(val: boolean): void {
+    this.enabled = val;
+    try {
+      localStorage.setItem('tasteHavenSoundEnabled', String(val));
+    } catch {
+      // Ignore storage errors
+    }
+    if (val) {
+      this.playClick(true);
+    }
+  }
+
+  private getContext(): AudioContext | null {
+    if (!this.enabled || typeof window === 'undefined') return null;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!this.ctx) {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  private playTone(
+    freq: number,
+    duration: number,
+    type: OscillatorType = 'sine',
+    volume = 0.08,
+    delay = 0,
+    endFreq?: number
+  ): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq && endFreq > 0) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+    }
+
+    // Soft attack & exponential decay gate to eliminate clicks/pops
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  public markSemanticTriggered(): void {
+    this.lastSemanticSoundAt = performance.now();
+  }
+
+  // Soft gated click for any button, link, tab, or toggle everywhere
+  public playClick(force = false): void {
+    const now = performance.now();
+    if (!force) {
+      if (now - this.lastSemanticSoundAt < 90) return;
+      if (now - this.lastGlobalClickAt < 50) return;
+    }
+    this.lastGlobalClickAt = now;
+    this.playTone(540, 0.065, 'triangle', 0.055, 0, 720);
+  }
+
+  public playClose(): void {
+    this.markSemanticTriggered();
+    this.playTone(440, 0.08, 'sine', 0.06, 0, 290);
+  }
+
+  public playAddCart(): void {
+    this.markSemanticTriggered();
+    this.playTone(523.25, 0.09, 'triangle', 0.075, 0);
+    this.playTone(659.25, 0.11, 'triangle', 0.08, 0.065);
+    this.playTone(783.99, 0.14, 'sine', 0.085, 0.13);
+  }
+
+  public playTease(step: number): void {
+    this.markSemanticTriggered();
+    if (step === 1) {
+      this.playTone(380, 0.12, 'triangle', 0.09, 0, 620);
+    } else if (step === 2) {
+      this.playTone(480, 0.12, 'triangle', 0.09, 0, 780);
+      this.playTone(780, 0.12, 'sine', 0.07, 0.1, 920);
+    } else {
+      this.playCelebration();
+    }
+  }
+
+  public playSuccess(): void {
+    this.markSemanticTriggered();
+    this.playTone(523.25, 0.12, 'sine', 0.08, 0);
+    this.playTone(659.25, 0.12, 'sine', 0.08, 0.08);
+    this.playTone(783.99, 0.16, 'sine', 0.085, 0.16);
+    this.playTone(1046.5, 0.24, 'triangle', 0.08, 0.24);
+  }
+
+  public playCelebration(): void {
+    this.markSemanticTriggered();
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((n, idx) => {
+      this.playTone(n, 0.18, idx % 2 === 0 ? 'triangle' : 'sine', 0.085, idx * 0.08);
+    });
+  }
+
+  public playWarn(): void {
+    this.markSemanticTriggered();
+    this.playTone(260, 0.12, 'sawtooth', 0.045, 0, 210);
+    this.playTone(220, 0.15, 'sawtooth', 0.045, 0.13, 180);
+  }
+
+  public playMessage(): void {
+    this.markSemanticTriggered();
+    this.playTone(620, 0.07, 'sine', 0.06, 0, 880);
+  }
+}
+
+export const soundEngine = new TasteHavenSoundEngine();
+```
+
+### `src/data/tasteHavenData.ts`
+```ts
+import {
+  LanguageCode,
+  LoyaltyState,
+  MenuItem,
+  OrderRecord,
+  ReviewItem,
+  SpecialOffer,
+} from '../types';
+
+export const WHATSAPP_NUMBER = '251915049444';
+export const WHATSAPP_WELCOME_MSG =
+  'Hello! Welcome to Taste Haven 🍔 Where Every Bite Feels Special. How can I help you today?';
+
+export function buildWhatsAppUrl(customMessage?: string): string {
+  const msg = encodeURIComponent(customMessage || WHATSAPP_WELCOME_MSG);
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+}
+
+export const OFFICIAL_LOGO_SVG =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180">' +
+      '<rect width="600" height="180" rx="20" fill="#FFFFFF"/>' +
+      '<path d="M190 42 Q310 5 435 48 Q315 24 190 42 Z" fill="#123DA6"/>' +
+      '<path d="M225 52 Q335 20 445 64 Q330 40 225 52 Z" fill="#F97316"/>' +
+      '<text x="38" y="118" font-family="Inter, Arial, sans-serif" font-style="italic" font-weight="900" font-size="68" fill="#123DA6">Taste</text>' +
+      '<text x="242" y="118" font-family="Inter, Arial, sans-serif" font-style="italic" font-weight="900" font-size="68" fill="#F97316">Haven</text>' +
+      '<text x="115" y="150" font-family="Inter, Arial, sans-serif" font-style="italic" font-weight="800" font-size="22" fill="#123DA6">Where Every Bite Feels Special.</text>' +
+      '<path d="M95 142 Q235 176 495 135 Q255 162 95 142 Z" fill="#F97316"/>' +
+      '<path d="M195 166 Q360 182 545 132 Q365 168 195 166 Z" fill="#123DA6"/>' +
+      '</svg>'
+  );
+
+export const ORDER_STAGES = [
+  'Order Received',
+  'Preparing',
+  'Ready',
+  'Out for Delivery',
+  'Delivered',
+] as const;
+
+export const TRANSLATIONS: Record<
+  LanguageCode,
+  {
+    dir: 'ltr' | 'rtl';
+    login: string;
+    heroBadge: string;
+    heroTitle1: string;
+    heroTitle2: string;
+    heroDesc: string;
+    orderNow: string;
+    viewMenu: string;
+    menuTitle: string;
+    managerTitle: string;
+    contactManager: string;
+  }
+> = {
+  en: {
+    dir: 'ltr',
+    login: 'Login',
+    heroBadge: 'Taste Haven',
+    heroTitle1: 'Delicious Food',
+    heroTitle2: 'Delivered Fast',
+    heroDesc:
+      'Order your favorite meals from Taste Haven. Fresh ingredients, amazing flavors, delivered right to your door.',
+    orderNow: 'Order Now',
+    viewMenu: 'View Menu',
+    menuTitle: 'Taste Haven Menu',
+    managerTitle: 'Manager’s Office',
+    contactManager: 'CONTACT THE MANAGER',
+  },
+  so: {
+    dir: 'ltr',
+    login: 'Soo Gal (Login)',
+    heroBadge: 'Taste Haven —',
+    heroTitle1: 'Cunto Macaan',
+    heroTitle2: 'Oo Degdeg Ku Soo Gaadha',
+    heroDesc:
+      'Dalbo cuntooyinkaaga ugu fiican ee Taste Haven. Waxyaabo cusub, dhadhan cajiib ah, oo albaabkaaga lagugu keeno.',
+    orderNow: 'Dalbo Hadda',
+    viewMenu: 'Eeg Liiska (Menu)',
+    menuTitle: 'Liiska Cuntooyinka Taste Haven',
+    managerTitle: 'Xafiiska Maareeyaha',
+    contactManager: 'LA XIRIIR MAAREEYAHA',
+  },
+  am: {
+    dir: 'ltr',
+    login: 'መግቢያ (Login)',
+    heroBadge: 'ቴስት ሄቨን ለ',
+    heroTitle1: 'ጣፋጭ ምግቦች',
+    heroTitle2: 'በፍጥነት ይደርሳሉ',
+    heroDesc:
+      'የሚወዱትን ምግብ ከቴስት ሄቨን ይዘዙ። ትኩስ ግብአቶች፣ አስደናቂ ጣዕም፣ በቀጥታ እስከ ደጃፍዎ።',
+    orderNow: 'አሁን ይዘዙ',
+    viewMenu: 'ሜኑ ይመልከቱ',
+    menuTitle: 'የቴስት ሄቨን ሜኑ',
+    managerTitle: 'የማኔጀሩ ቢሮ',
+    contactManager: 'ማኔጀሩን ያነጋግሩ',
+  },
+  ar: {
+    dir: 'rtl',
+    login: 'تسجيل الدخول',
+    heroBadge: 'تيست هيفن لـ',
+    heroTitle1: 'طعام لذيذ',
+    heroTitle2: 'يصل بسرعة فائقة',
+    heroDesc:
+      'اطلب وجباتك المفضلة من تيست هيفن. مكونات طازجة ونكهات رائعة تصل إلى باب منزلك.',
+    orderNow: 'اطلب الآن',
+    viewMenu: 'عرض القائمة',
+    menuTitle: 'قائمة طعام تيست هيفن',
+    managerTitle: 'مكتب المدير',
+    contactManager: 'تواصل مع المدير',
+  },
+};
+
+export const INITIAL_MENU: MenuItem[] = [
+  {
+    id: 'burger-1',
+    name: 'Haven Royal Smash Burger',
+    category: 'Burgers',
+    customizableType: 'burger',
+    price: 420,
+    image:
+      'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Double seared beef patty, melted cheddar, crisp lettuce, ripe tomato, pickles, Taste Haven special sauce.',
+  },
+  {
+    id: 'burger-2',
+    name: 'Crispy Honey-Herb Chicken Burger',
+    category: 'Burgers',
+    customizableType: 'burger',
+    price: 390,
+    image:
+      'https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Golden fried chicken fillet, honey-herb glaze, crunchy slaw, pickles, toasted brioche bun.',
+  },
+  {
+    id: 'burger-3',
+    name: 'Spicy Jalapeño Royal Burger',
+    category: 'Burgers',
+    customizableType: 'burger',
+    price: 440,
+    image:
+      'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Char-grilled beef patty, spicy jalapeños, pepper jack cheese, roasted onions, fiery haven sauce.',
+  },
+  {
+    id: 'burger-4',
+    name: 'BBQ Bacon & Cheddar Stack',
+    category: 'Burgers',
+    customizableType: 'burger',
+    price: 470,
+    image:
+      'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Juicy beef patty, smoky BBQ glaze, double cheddar, crispy onions, fresh lettuce.',
+  },
+  {
+    id: 'pizza-1',
+    name: 'Taste Haven Supreme Pizza',
+    category: 'Pizza',
+    customizableType: 'pizza',
+    price: 680,
+    image:
+      'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Hand-stretched dough, San Marzano tomato base, mozzarella blend, beef pepperoni, sweet peppers, olives.',
+  },
+  {
+    id: 'pizza-2',
+    name: 'Four Cheese & Truffle Pizza',
+    category: 'Pizza',
+    customizableType: 'pizza',
+    price: 720,
+    image:
+      'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Mozzarella, parmesan, provolone, aged cheddar, roasted garlic oil, fresh basil.',
+  },
+  {
+    id: 'pizza-3',
+    name: 'Grilled Chicken & Sweet Corn Pizza',
+    category: 'Pizza',
+    customizableType: 'pizza',
+    price: 660,
+    image:
+      'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Tender marinated chicken strips, sweet corn kernels, creamy mozzarella, oregano herb crust.',
+  },
+  {
+    id: 'sides-1',
+    name: 'Golden French Fries & Fresh Lemonade',
+    category: 'Sides & Drinks',
+    customizableType: null,
+    price: 190,
+    image:
+      'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Sea-salted crispy fries paired with freshly squeezed mint-lemonade.',
+  },
+  {
+    id: 'sides-2',
+    name: 'Garlic Parmesan Chicken Wings (6 pcs)',
+    category: 'Sides & Drinks',
+    customizableType: null,
+    price: 350,
+    image:
+      'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Crispy oven-baked wings tossed in roasted garlic butter, grated parmesan, and fresh parsley.',
+  },
+  {
+    id: 'sides-3',
+    name: 'Tropical Mango & Passion Cooler',
+    category: 'Sides & Drinks',
+    customizableType: null,
+    price: 150,
+    image:
+      'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Chilled ripe mango and passionfruit blend served over ice with a citrus twist.',
+  },
+  {
+    id: 'desserts-1',
+    name: 'Belgian Chocolate Lava Cake',
+    category: 'Desserts',
+    customizableType: null,
+    price: 260,
+    image:
+      'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Warm dark chocolate cake with a molten center and vanilla bean scoop.',
+  },
+  {
+    id: 'desserts-2',
+    name: 'Caramel Cheesecake Slice',
+    category: 'Desserts',
+    customizableType: null,
+    price: 280,
+    image:
+      'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=800&q=80',
+    ingredients:
+      'Velvety cream cheese filling on a buttery biscuit base topped with golden caramel drizzle.',
+  },
+];
+
+export const INITIAL_ORDERS: OrderRecord[] = [
+  {
+    id: 'TH-1042',
+    customer: 'Amina Hassan',
+    items: 'Haven Royal Smash Burger x1, Golden French Fries & Fresh Lemonade x1',
+    total: 610,
+    stageIndex: 2,
+    isGift: false,
+    giftDetails: null,
+  },
+  {
+    id: 'TH-1043',
+    customer: 'Dawit Bekele (Gift)',
+    items: 'Taste Haven Supreme Pizza x1',
+    total: 680,
+    stageIndex: 3,
+    isGift: true,
+    giftDetails: {
+      recipientName: 'Selamawit Tadesse',
+      recipientPhone: '0911223344',
+      senderName: 'Dawit Bekele',
+      address: 'Bole Medhanialem, Addis Ababa',
+      message: 'Enjoy lunch from Taste Haven! 🎉',
+    },
+  },
+];
+
+export const INITIAL_REVIEWS: ReviewItem[] = [
+  {
+    id: 'REV-1',
+    author: 'Samuel Girma',
+    mealName: 'Haven Royal Smash Burger',
+    rating: 5,
+    comment: 'Best burger in town! Juicy, flavorful, and arrived piping hot.',
+    photo: null,
+    hidden: false,
+  },
+  {
+    id: 'REV-2',
+    author: 'Meron Alemu',
+    mealName: 'Taste Haven Supreme Pizza',
+    rating: 5,
+    comment: 'Crispy crust, generous toppings, and super friendly service.',
+    photo: null,
+    hidden: false,
+  },
+  {
+    id: 'REV-3',
+    author: 'Yonas Kebede',
+    mealName: 'Belgian Chocolate Lava Cake',
+    rating: 4,
+    comment: 'Rich chocolate center that pairs wonderfully with coffee or dessert.',
+    photo: null,
+    hidden: false,
+  },
+];
+
+export const INITIAL_LOYALTY: LoyaltyState = {
+  enabled: true,
+  qualifyingOrdersCount: 1,
+  points: 340,
+  eligibleFreeMealIds: ['burger-2', 'pizza-1', 'sides-1'],
+  redemptions: [
+    {
+      id: 'RED-01',
+      date: '2026-11-28',
+      reward: '150 ETB Loyalty Voucher',
+      pointsUsed: 100,
+    },
+  ],
+};
+
+export function createInitialSpecialOffer(): SpecialOffer {
+  return {
+    active: true,
+    badge: 'TODAY’S SPECIAL 🔥',
+    title: 'Royal Smash Burger + Crispy Fries + Lemonade Combo',
+    originalPrice: 610,
+    discountedPrice: 460,
+    endsAt: Date.now() + (5 * 3600 + 42 * 60 + 18) * 1000,
+  };
+}
+
+export const RECOMMENDATION_RULES = {
+  burger: ['sides-1', 'desserts-1', 'pizza-1'],
+  default: ['sides-1', 'desserts-1', 'burger-2'],
+};
+
+export function getTenMealMessage(count: number): string {
+  const map: Record<number, string> = {
+    0: '10 meals left until your FREE meal!',
+    1: '9 meals left until your FREE meal!',
+    2: '8 meals left until your FREE meal!',
+    3: '7 meals left until your FREE meal!',
+    4: '6 meals left until your FREE meal!',
+    5: '5 meals left until your FREE meal!',
+    6: '4 meals left until your FREE meal!',
+    7: '3 meals left until your FREE meal!',
+    8: '2 meals left until your FREE meal!',
+    9: 'Only 1 more meal until your FREE reward!',
+    10: 'CONGRATULATIONS! 🎉 YOUR NEXT MEAL IS FREE!',
+  };
+  return map[Math.min(10, Math.max(0, count))] || map[0];
+}
+
+export function formatRemaining(ms: number): string {
+  if (ms <= 0) return '00h : 00m : 00s';
+  const totalSec = Math.floor(ms / 1000);
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSec % 60).padStart(2, '0');
+  return `${h}h : ${m}m : ${s}s`;
+}
+```
+
+### `src/components/TasteHavenLogo.tsx`
+```tsx
+import React, { useState } from 'react';
+import { OFFICIAL_LOGO_SVG } from '../data/tasteHavenData';
+
+interface TasteHavenLogoProps {
+  className?: string;
+  alt?: string;
+}
+
+export const TasteHavenLogo: React.FC<TasteHavenLogoProps> = ({
+  className = 'h-10 w-auto object-contain',
+  alt = 'Taste Haven Official Logo',
+}) => {
+  const [useFallback, setUseFallback] = useState(false);
+
+  return (
+    <img
+      src={
+        useFallback
+          ? OFFICIAL_LOGO_SVG
+          : '/assets/aistudio/WhatsApp_Image_2026-12-17_at_4.35.22_PM_3b770baa.jpeg'
+      }
+      alt={alt}
+      className={className}
+      onError={() => {
+        if (!useFallback) setUseFallback(true);
+      }}
+    />
+  );
+};
+```
+
+### `src/components/WelcomeScreen.tsx`
+```tsx
+import React, { useState } from 'react';
+import { soundEngine } from '../utils/soundEngine';
+import { TasteHavenLogo } from './TasteHavenLogo';
+
+interface WelcomeScreenProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ visible, onClose }) => {
+  const [clicks, setClicks] = useState(0);
+  const [wiggleKey, setWiggleKey] = useState(0);
+  const [closing, setClosing] = useState(false);
+
+  if (!visible) return null;
+
+  const triggerClose = (playCloseSound = false) => {
+    if (playCloseSound) {
+      soundEngine.playClose();
+    }
+    sessionStorage.setItem('tasteHavenWelcomeSeen', 'true');
+    setClosing(true);
+    setTimeout(() => {
+      setClosing(false);
+      setClicks(0);
+      onClose();
+    }, 650);
+  };
+
+  const handleLetsTaste = () => {
+    const next = clicks + 1;
+    soundEngine.playTease(next);
+    setClicks(next);
+    setWiggleKey((k) => k + 1);
+    if (next >= 3) {
+      setTimeout(() => triggerClose(false), 1450);
+    }
+  };
+
+  let promptLabel = 'Are you ready to taste something delicious? 😋';
+  let jokeText = 'Tap “LET’S TASTE 😋” below to begin! 🎉';
+
+  if (clicks === 1) {
+    jokeText = '“Ohhh! You really want to taste it? 😂”';
+  } else if (clicks === 2) {
+    jokeText = '“Wait a minute! Your stomach is getting impatient! 🤣🍔”';
+  } else if (clicks >= 3) {
+    promptLabel = 'FINAL SURPRISE 🎉';
+    jokeText = '“JUST JOKING! 😁 Welcome to Taste Haven!”';
+  }
+
+  return (
+    <div
+      className={`fixed inset-0 z-[90] flex flex-col justify-between bg-gradient-to-br from-royal via-royalDark to-[#071847] text-white overflow-y-auto safe-top-pad safe-bottom-pad px-4 sm:px-6 transition-all duration-700 ${
+        closing ? 'opacity-0 scale-[1.03]' : 'opacity-100 scale-100'
+      }`}
+    >
+      <div className="w-full max-w-xl mx-auto flex items-center justify-between pt-2">
+        <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase bg-white/10 border border-white/15 px-3 py-1.5 rounded-full backdrop-blur-md">
+          <span className="w-2 h-2 rounded-full bg-havenOrange animate-ping" />
+          Taste Haven Experience
+        </span>
+        <button
+          type="button"
+          onClick={() => triggerClose(true)}
+          className="text-xs text-blue-200 hover:text-white underline underline-offset-4 transition py-1 px-2 rounded-lg cursor-pointer"
+        >
+          Skip to Menu →
+        </button>
+      </div>
+
+      <div className="w-full max-w-xl mx-auto my-auto py-4">
+        <div
+          key={wiggleKey}
+          className={`relative bg-white text-slate-900 rounded-3xl shadow-2xl border-4 border-havenOrange/30 p-6 sm:p-9 text-center overflow-hidden ${
+            wiggleKey > 0 ? 'animate-tease' : ''
+          }`}
+        >
+          <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-royal via-havenOrange to-royal" />
+
+          <div className="flex justify-center mb-4">
+            <div className="bg-white px-5 py-3 rounded-2xl shadow-md border-2 border-royal/20 animate-float">
+              <TasteHavenLogo
+                className="h-16 sm:h-20 w-auto object-contain mx-auto"
+                alt="Taste Haven Official Logo — Where Every Bite Feels Special."
+              />
+            </div>
+          </div>
+
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-royal uppercase">
+            WELCOME TO TASTE HAVEN!
+          </h1>
+          <p className="mt-1.5 text-base sm:text-lg font-semibold text-havenOrange italic">
+            “Where Every Bite Feels Special.”
+          </p>
+
+          <div className="mt-6 min-h-[110px] flex flex-col items-center justify-center rounded-2xl bg-gradient-to-r from-blue-50 via-orange-50 to-blue-50 border border-orange-200/80 p-4 transition-all duration-300">
+            <p className="text-xs font-bold uppercase tracking-widest text-royal/70 mb-1">
+              {promptLabel}
+            </p>
+            <p className="text-lg sm:text-xl font-extrabold text-slate-800 leading-snug">
+              {jokeText}
+            </p>
+            <div className="flex items-center gap-2 mt-3" aria-label="Tease progress">
+              {[1, 2, 3].map((dot) => (
+                <span
+                  key={dot}
+                  className={
+                    dot <= clicks
+                      ? 'w-3.5 h-3.5 rounded-full bg-havenOrange scale-110 transition-all duration-300'
+                      : 'w-3 h-3 rounded-full bg-slate-300 transition-all duration-300'
+                  }
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <button
+              type="button"
+              disabled={clicks >= 3}
+              onClick={handleLetsTaste}
+              className="w-full sm:w-auto min-w-[240px] px-8 py-4 rounded-2xl bg-gradient-to-b from-havenOrange to-havenOrangeDark hover:from-havenOrangeLight hover:to-havenOrange text-white font-black text-lg sm:text-xl tracking-wide shadow-[0_10px_25px_-5px_rgba(249,115,22,0.65)] active:scale-95 transition-all duration-200 cursor-pointer select-none disabled:opacity-80"
+            >
+              {clicks >= 3 ? 'Opening Taste Haven... 🎉' : 'LET’S TASTE 😋'}
+            </button>
+          </div>
+
+          <div className="mt-5 flex items-center justify-center gap-3 text-xl sm:text-2xl select-none">
+            <span className="hover:scale-125 transition">😂</span>
+            <span className="hover:scale-125 transition">😎</span>
+            <span className="hover:scale-125 transition">🎉</span>
+            <span className="hover:scale-125 transition">❤️</span>
+            <span className="hover:scale-125 transition">🍔</span>
+            <span className="hover:scale-125 transition">🍕</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="text-center text-xs text-blue-200/80 pb-1">
+        Founder & GM: <span className="font-semibold text-white">Khaliil Muhumed Abdulahi</span> • Direct WhatsApp:{' '}
+        <span className="font-semibold text-havenOrangeLight">0915049444</span>
+      </div>
+    </div>
+  );
+};
+
+interface LogoScreenModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export const LogoScreenModal: React.FC<LogoScreenModalProps> = ({ open, onClose }) => {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[80] bg-gradient-to-br from-royal via-royalDark to-[#071847] text-white flex flex-col items-center justify-center p-6 safe-top-pad safe-bottom-pad">
+      <div className="w-full max-w-xl bg-white text-slate-900 rounded-3xl p-6 sm:p-10 text-center shadow-2xl border-4 border-havenOrange/40">
+        <span className="text-xs font-black uppercase tracking-widest text-havenOrange">
+          Official Brand Identity
+        </span>
+        <div className="mt-5 mb-6 bg-white border border-slate-200 rounded-2xl p-6 flex items-center justify-center shadow-sm">
+          <TasteHavenLogo
+            className="max-h-32 sm:max-h-40 w-auto object-contain animate-float"
+            alt="Taste Haven Official Logo Screen"
+          />
+        </div>
+        <h3 className="text-2xl sm:text-3xl font-black text-royal">TASTE HAVEN</h3>
+        <p className="text-havenOrange font-bold italic mt-1">“Where Every Bite Feels Special.”</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClose();
+              onClose();
+            }}
+            className="px-6 py-3 rounded-2xl bg-havenOrange hover:bg-havenOrangeDark text-white font-black text-sm cursor-pointer"
+          >
+            Continue to Website
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+```

@@ -1,0 +1,6 @@
+{
+  "name": "Taste Haven",
+  "description": "Taste Haven — Where Every Bite Feels Special. Order burgers, pizza, daily specials, track orders live, earn 10-meal rewards, and connect with Founder & GM Khaliil Muhumed Abdulahi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
